@@ -1,0 +1,26 @@
+name: SerpWiz Rank Tracker
+description: Free Google and Google Maps rank tracker. Checks your keywords daily and commits the history as CSV.
+author: SerpWiz
+branding:
+  icon: trending-up
+  color: green
+inputs:
+  api-key:
+    description: Your SerpWiz API key (free at https://serpwiz.com/signup). Store it as a repository secret.
+    required: true
+  keywords:
+    description: CSV of keywords to track (keyword, domain, optional gl, hl, depth, location, competitors).
+    default: keywords.csv
+  output:
+    description: CSV the rankings are appended to.
+    default: rankings.csv
+  summary:
+    description: Markdown table of today's rankings.
+    default: RANKINGS.md
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SERPWIZ_API_KEY: ${{ inputs.api-key }}
+      run: python3 "${{ github.action_path }}/track.py" "${{ inputs.keywords }}" "${{ inputs.output }}" "${{ inputs.summary }}" && cat "${{ inputs.summary }}" >> "$GITHUB_STEP_SUMMARY"
